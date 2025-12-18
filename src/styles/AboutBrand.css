@@ -1,0 +1,21 @@
+.about-brand {
+  text-align: center;
+  padding: 48px 0;
+  margin-bottom: 56px;
+}
+
+.about-brand h2 {
+  font-size: 36px;
+  color: #1e293b;
+  margin-bottom: 24px;
+  font-weight: 700;
+}
+
+.about-brand p {
+  font-size: 18px;
+  color: #64748b;
+  line-height: 1.7;
+  max-width: 800px;
+  margin: 0 auto;
+  font-weight: 400;
+}

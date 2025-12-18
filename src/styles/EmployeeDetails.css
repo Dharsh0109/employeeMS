@@ -1,0 +1,122 @@
+.employee-details h2 {
+  color: #1e293b;
+  margin-bottom: 24px;
+  font-weight: 700;
+  font-size: 32px;
+}
+
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.back-btn {
+  background-color: #64748b;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.back-btn:hover {
+  background-color: #475569;
+  transform: translateY(-2px);
+}
+
+.details-content {
+  display: flex;
+  gap: 40px;
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.employee-image {
+  flex-shrink: 0;
+}
+
+.employee-image img {
+  width: 200px;
+  height: 200px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 4px solid #e5e7eb;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.employee-info {
+  flex: 1;
+}
+
+.detail-item {
+  display: flex;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.detail-item label {
+  font-weight: 700;
+  color: #1e293b;
+  width: 150px;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.detail-item span {
+  color: #64748b;
+  font-size: 16px;
+}
+
+.detail-item .status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.detail-item .status.active {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.detail-item .status.inactive {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+@media (max-width: 768px) {
+  .details-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 24px;
+  }
+  
+  .employee-image {
+    align-self: center;
+  }
+  
+  .detail-item {
+    flex-direction: column;
+    text-align: left;
+  }
+  
+  .detail-item label {
+    width: auto;
+    margin-bottom: 8px;
+  }
+}

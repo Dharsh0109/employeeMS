@@ -1,0 +1,81 @@
+{
+  "employees": [
+    {
+      "id": "1",
+      "name": "Miley Circus",
+      "email": "miley@company.com",
+      "phone": "123-456-7890",
+      "department": "Engineering",
+      "designation": "Senior Developer",
+      "joiningDate": "2023-01-15",
+      "status": "Active",
+      "image": "/images/emp1.jpg"
+    },
+    {
+      "id": "2",
+      "name": "Jane Smith",
+      "email": "jane.smith@company.com",
+      "phone": "123-456-7891",
+      "department": "HR",
+      "designation": "HR Manager",
+      "joiningDate": "2022-03-10",
+      "status": "Active",
+      "image": "/images/emp2.jpg"
+    },
+    {
+      "id": "3",
+      "name": "Jacob Elordi",
+      "email": "jacob.el@company.com",
+      "phone": "123-456-7892",
+      "department": "Marketing",
+      "designation": "Marketing Executive",
+      "joiningDate": "2023-06-20",
+      "status": "Inactive",
+      "image": "/images/emp3.jpg"
+    }
+  ],
+
+  "departments": [
+    {
+      "id": "1",
+      "name": "Engineering",
+      "description": "Software Development Team"
+    },
+    {
+      "id": "2",
+      "name": "HR",
+      "description": "Human Resources Department"
+    },
+    {
+      "id": "3",
+      "name": "Marketing",
+      "description": "Marketing and Sales Team"
+    },
+    {
+      "id": "4",
+      "name": "Finance",
+      "description": "Finance and Accounting"
+    }
+  ],
+
+  "attendance": [
+    {
+      "id": "1",
+      "employeeId": "1",
+      "date": "2024-01-15",
+      "status": "Present"
+    },
+    {
+      "id": "2",
+      "employeeId": "2",
+      "date": "2024-01-15",
+      "status": "Present"
+    },
+    {
+      "id": "3",
+      "employeeId": "3",
+      "date": "2024-01-15",
+      "status": "Leave"
+    }
+  ]
+}

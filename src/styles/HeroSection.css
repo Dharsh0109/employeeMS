@@ -1,0 +1,107 @@
+.hero-section {
+  display: flex;
+  align-items: center;
+  padding: 88px 0;
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #06b6d4 100%);
+  color: white;
+  margin: -32px -32px 56px -32px;
+  border-radius: 0 0 36px 36px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+  opacity: 0.6;
+}
+
+.hero-content {
+  flex: 1;
+  padding: 0 56px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-title {
+  font-size: 58px;
+  font-weight: 800;
+  margin-bottom: 28px;
+  line-height: 1.1;
+  color: #ffffff;
+  letter-spacing: -1.5px;
+}
+
+.hero-subtitle {
+  font-size: 22px;
+  margin-bottom: 36px;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.hero-cta {
+  background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);
+  color: white;
+  border: none;
+  padding: 18px 36px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 24px rgba(234, 88, 12, 0.3);
+  letter-spacing: 0.5px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.hero-cta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px rgba(234, 88, 12, 0.4);
+}
+
+.hero-image {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 56px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-placeholder {
+  width: 340px;
+  height: 240px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 88px;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    flex-direction: column;
+    text-align: center;
+    padding: 56px 28px;
+  }
+  
+  .hero-title {
+    font-size: 44px;
+  }
+  
+  .hero-subtitle {
+    font-size: 19px;
+  }
+}
