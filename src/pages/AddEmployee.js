@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loadFromLocalStorage, saveToLocalStorage, generateId } from '../utils/helpers';
+import ApiService from '../services/api';
 import '../styles/AddEmployee.css';
 
 const AddEmployee = () => {
   const navigate = useNavigate();
-  const [departments, setDepartments] = useState([]);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -16,23 +15,6 @@ const AddEmployee = () => {
     status: 'Active'
   });
 
-  useEffect(() => {
-    const loadDepartments = async () => {
-      try {
-        let data = loadFromLocalStorage('emsData');
-        if (!data) {
-          const response = await fetch('/data.json');
-          data = await response.json();
-        }
-        setDepartments(data.departments);
-      } catch (error) {
-        console.error('Error loading departments:', error);
-      }
-    };
-
-    loadDepartments();
-  }, []);
-
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -40,23 +22,19 @@ const AddEmployee = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
-    const newEmployee = {
-      id: generateId(),
-      ...formData,
-      image: '/images/default-avatar.png'
-    };
-
-    const data = loadFromLocalStorage('emsData') || { employees: [], departments: [], attendance: [] };
-    const updatedData = {
-      ...data,
-      employees: [...data.employees, newEmployee]
-    };
-    saveToLocalStorage('emsData', updatedData);
-    
-    navigate('/employees');
+    try {
+      console.log('Sending data:', formData);
+      const response = await ApiService.createEmployee(formData);
+      console.log('Response:', response);
+      alert('Employee created successfully!');
+      navigate('/employees');
+    } catch (error) {
+      console.error('Error creating employee:', error);
+      alert('Failed to create employee: ' + error.message);
+    }
   };
 
   return (
@@ -111,11 +89,10 @@ const AddEmployee = () => {
             required
           >
             <option value="">Select Department</option>
-            {departments.map(dept => (
-              <option key={dept.id} value={dept.name}>
-                {dept.name}
-              </option>
-            ))}
+            <option value="Engineering">Engineering</option>
+            <option value="HR">HR</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Finance">Finance</option>
           </select>
         </div>
         

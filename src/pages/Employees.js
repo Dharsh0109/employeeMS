@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loadFromLocalStorage, saveToLocalStorage } from '../utils/helpers';
+import ApiService from '../services/api';
 import '../styles/Employees.css';
 
 const Employees = () => {
@@ -10,15 +10,8 @@ const Employees = () => {
   useEffect(() => {
     const loadEmployees = async () => {
       try {
-        let data = loadFromLocalStorage('emsData');
-
-        if (!data || !data.employees) {
-          const response = await fetch('/data.json');
-          data = await response.json();
-          saveToLocalStorage('emsData', data);
-        }
-
-        setEmployees(data.employees);
+        const response = await ApiService.getAllEmployees();
+        setEmployees(response.data.employees);
       } catch (error) {
         console.error('Error loading employees:', error);
       }
@@ -27,17 +20,16 @@ const Employees = () => {
     loadEmployees();
   }, []);
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this employee?')) return;
 
-    const updatedEmployees = employees.filter(emp => emp.id !== id);
-    setEmployees(updatedEmployees);
-
-    const data = loadFromLocalStorage('emsData');
-    saveToLocalStorage('emsData', {
-      ...data,
-      employees: updatedEmployees
-    });
+    try {
+      await ApiService.deleteEmployee(id);
+      setEmployees(employees.filter(emp => emp._id !== id));
+    } catch (error) {
+      console.error('Error deleting employee:', error);
+      alert('Failed to delete employee');
+    }
   };
 
   return (
@@ -63,7 +55,7 @@ const Employees = () => {
           </thead>
           <tbody>
             {employees.map(employee => (
-              <tr key={employee.id}>
+              <tr key={employee._id}>
                 <td>
                   <img 
                     src={employee.image} 
@@ -83,19 +75,19 @@ const Employees = () => {
                   <div className="actions">
                     <button
                       className="view-btn"
-                      onClick={() => navigate(`/employees/${employee.id}`)}
+                      onClick={() => navigate(`/employees/${employee._id}`)}
                     >
                       View
                     </button>
                     <button
                       className="edit-btn"
-                      onClick={() => navigate(`/edit-employee/${employee.id}`)}
+                      onClick={() => navigate(`/edit-employee/${employee._id}`)}
                     >
                       Edit
                     </button>
                     <button
                       className="delete-btn"
-                      onClick={() => handleDelete(employee.id)}
+                      onClick={() => handleDelete(employee._id)}
                     >
                       Delete
                     </button>

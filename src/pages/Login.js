@@ -24,8 +24,6 @@ const Login = () => {
       setError('Please fill in all fields');
       return;
     }
-
-    // Simple authentication - in real app, this would be API call
     if (formData.email === 'admin@company.com' && formData.password === 'admin123') {
       const user = {
         id: '1',

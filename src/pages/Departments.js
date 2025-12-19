@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  loadFromLocalStorage,
-  saveToLocalStorage,
-  generateId
-} from '../utils/helpers';
+import ApiService from '../services/api';
 import '../styles/Departments.css';
 
 const Departments = () => {
@@ -16,25 +12,17 @@ const Departments = () => {
   });
 
   useEffect(() => {
-    const loadDepartments = async () => {
-      try {
-        
-        let data = loadFromLocalStorage('emsData');
-
-        if (!data || !data.departments) {
-          const response = await fetch('/data.json');
-          data = await response.json();
-          saveToLocalStorage('emsData', data);
-        }
-
-        setDepartments(data.departments);
-      } catch (error) {
-        console.error('Error loading departments:', error);
-      }
-    };
-
     loadDepartments();
   }, []);
+
+  const loadDepartments = async () => {
+    try {
+      const response = await ApiService.getAllDepartments();
+      setDepartments(response.data.departments);
+    } catch (error) {
+      console.error('Error loading departments:', error);
+    }
+  };
 
   const handleChange = (e) => {
     setFormData({
@@ -43,36 +31,24 @@ const Departments = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    let updatedDepartments;
-
-    if (editingId) {
-      updatedDepartments = departments.map(dept =>
-        dept.id === editingId
-          ? { ...dept, ...formData }
-          : dept
-      );
-    } else {
-      const newDepartment = {
-        id: generateId(),
-        ...formData
-      };
-      updatedDepartments = [...departments, newDepartment];
+    
+    try {
+      if (editingId) {
+        await ApiService.updateDepartment(editingId, formData);
+      } else {
+        await ApiService.createDepartment(formData);
+      }
+      
+      loadDepartments();
+      setFormData({ name: '', description: '' });
+      setShowForm(false);
+      setEditingId(null);
+    } catch (error) {
+      console.error('Error saving department:', error);
+      alert('Failed to save department');
     }
-
-    setDepartments(updatedDepartments);
-
-    const data = loadFromLocalStorage('emsData');
-    saveToLocalStorage('emsData', {
-      ...data,
-      departments: updatedDepartments
-    });
-
-    setFormData({ name: '', description: '' });
-    setShowForm(false);
-    setEditingId(null);
   };
 
   const handleEdit = (department) => {
@@ -80,26 +56,20 @@ const Departments = () => {
       name: department.name,
       description: department.description
     });
-    setEditingId(department.id);
+    setEditingId(department._id);
     setShowForm(true);
   };
 
-  const handleDelete = (id) => {
-    if (!window.confirm('Are you sure you want to delete this department?'))
-      return;
-
-    const updatedDepartments = departments.filter(
-      dept => dept.id !== id
-    );
-
-    setDepartments(updatedDepartments);
-
-    
-    const data = loadFromLocalStorage('emsData');
-    saveToLocalStorage('emsData', {
-      ...data,
-      departments: updatedDepartments
-    });
+  const handleDelete = async (id) => {
+    if (window.confirm('Are you sure you want to delete this department?')) {
+      try {
+        await ApiService.deleteDepartment(id);
+        loadDepartments();
+      } catch (error) {
+        console.error('Error deleting department:', error);
+        alert('Failed to delete department');
+      }
+    }
   };
 
   const handleCancel = () => {
@@ -112,7 +82,7 @@ const Departments = () => {
     <div className="departments">
       <div className="departments-header">
         <h2>Departments</h2>
-        <button
+        <button 
           className="add-btn"
           onClick={() => setShowForm(true)}
         >
@@ -123,7 +93,6 @@ const Departments = () => {
       {showForm && (
         <div className="department-form">
           <h3>{editingId ? 'Edit Department' : 'Add New Department'}</h3>
-
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label>Name:</label>
@@ -135,7 +104,6 @@ const Departments = () => {
                 required
               />
             </div>
-
             <div className="form-group">
               <label>Description:</label>
               <textarea
@@ -145,39 +113,33 @@ const Departments = () => {
                 required
               />
             </div>
-
             <div className="form-actions">
               <button type="submit" className="submit-btn">
                 {editingId ? 'Update' : 'Add'} Department
               </button>
-              <button
-                type="button"
-                className="cancel-btn"
-                onClick={handleCancel}
-              >
+              <button type="button" className="cancel-btn" onClick={handleCancel}>
                 Cancel
               </button>
             </div>
           </form>
         </div>
       )}
-
+      
       <div className="departments-list">
         {departments.map(department => (
-          <div key={department.id} className="department-card">
+          <div key={department._id} className="department-card">
             <h3>{department.name}</h3>
             <p>{department.description}</p>
-
             <div className="department-actions">
-              <button
+              <button 
                 className="edit-btn"
                 onClick={() => handleEdit(department)}
               >
                 Edit
               </button>
-              <button
+              <button 
                 className="delete-btn"
-                onClick={() => handleDelete(department.id)}
+                onClick={() => handleDelete(department._id)}
               >
                 Delete
               </button>

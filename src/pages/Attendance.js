@@ -13,27 +13,35 @@ const Attendance = () => {
 
   useEffect(() => {
     const loadData = async () => {
-      let data = loadFromLocalStorage('emsData');
-
-      if (!data || !data.employees) {
-        const response = await fetch('/data.json');
-        data = await response.json();
-        saveToLocalStorage('emsData', data);
+      try {
+        // Fetch active employees from MongoDB API
+        const response = await fetch('http://localhost:3002/api/attendance/today');
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          setEmployees(result.data);
+          
+          // Set current attendance status
+          const currentAttendance = {};
+          result.data.forEach(emp => {
+            if (emp.attendanceStatus !== 'Not Marked') {
+              currentAttendance[emp._id] = emp.attendanceStatus;
+            }
+          });
+          setAttendance(currentAttendance);
+        }
+      } catch (error) {
+        console.error('Error fetching attendance data:', error);
+        // Fallback to localStorage if API fails
+        let data = loadFromLocalStorage('emsData');
+        if (!data || !data.employees) {
+          const response = await fetch('/data.json');
+          data = await response.json();
+          saveToLocalStorage('emsData', data);
+        }
+        const activeEmployees = data.employees.filter(emp => emp.status === 'Active');
+        setEmployees(activeEmployees);
       }
-
-      const activeEmployees = data.employees.filter(
-        emp => emp.status === 'Active'
-      );
-      setEmployees(activeEmployees);
-
-      const todayAttendance = {};
-      data.attendance
-        .filter(att => att.date === selectedDate)
-        .forEach(att => {
-          todayAttendance[att.employeeId] = att.status;
-        });
-
-      setAttendance(todayAttendance);
     };
 
     loadData();
@@ -46,33 +54,32 @@ const Attendance = () => {
     });
   };
 
-  const handleSave = () => {
-    const data = loadFromLocalStorage('emsData');
+  const handleSave = async () => {
+    try {
+      const promises = Object.entries(attendance).map(([employeeId, status]) => 
+        fetch('http://localhost:3002/api/attendance/mark', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            employeeId,
+            status,
+            date: selectedDate
+          })
+        })
+      );
 
-    const filteredAttendance = data.attendance.filter(
-      att => att.date !== selectedDate
-    );
-
-    const newAttendanceRecords = Object.entries(attendance).map(
-      ([employeeId, status]) => ({
-        id: generateId(),
-        employeeId,
-        date: selectedDate,
-        status
-      })
-    );
-
-    const updatedAttendance = [
-      ...filteredAttendance,
-      ...newAttendanceRecords
-    ];
-
-    saveToLocalStorage('emsData', {
-      ...data,
-      attendance: updatedAttendance
-    });
-
-    alert('Attendance saved successfully!');
+      await Promise.all(promises);
+      alert('Attendance saved successfully to database!');
+      
+      const response = await fetch('http://localhost:3002/api/attendance/today');
+      const result = await response.json();
+      if (result.status === 'success') {
+        setEmployees(result.data);
+      }
+    } catch (error) {
+      console.error('Error saving attendance:', error);
+      alert('Error saving attendance. Please try again.');
+    }
   };
 
   return (
@@ -108,36 +115,36 @@ const Attendance = () => {
           </thead>
           <tbody>
             {employees.map(employee => (
-              <tr key={employee.id}>
+              <tr key={employee._id}>
                 <td>{employee.name}</td>
                 <td>{employee.department}</td>
                 <td>
                   <input
                     type="radio"
-                    name={`attendance-${employee.id}`}
-                    checked={attendance[employee.id] === 'Present'}
+                    name={`attendance-${employee._id}`}
+                    checked={attendance[employee._id] === 'Present'}
                     onChange={() =>
-                      handleAttendanceChange(employee.id, 'Present')
+                      handleAttendanceChange(employee._id, 'Present')
                     }
                   />
                 </td>
                 <td>
                   <input
                     type="radio"
-                    name={`attendance-${employee.id}`}
-                    checked={attendance[employee.id] === 'Absent'}
+                    name={`attendance-${employee._id}`}
+                    checked={attendance[employee._id] === 'Absent'}
                     onChange={() =>
-                      handleAttendanceChange(employee.id, 'Absent')
+                      handleAttendanceChange(employee._id, 'Absent')
                     }
                   />
                 </td>
                 <td>
                   <input
                     type="radio"
-                    name={`attendance-${employee.id}`}
-                    checked={attendance[employee.id] === 'Leave'}
+                    name={`attendance-${employee._id}`}
+                    checked={attendance[employee._id] === 'Leave'}
                     onChange={() =>
-                      handleAttendanceChange(employee.id, 'Leave')
+                      handleAttendanceChange(employee._id, 'Leave')
                     }
                   />
                 </td>
